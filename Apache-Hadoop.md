@@ -1,9 +1,9 @@
 # Building Apache Hadoop
 
 The instructions provided below specify the steps to build Apache Hadoop 2.7.3 on IBM z Systems for following distributions:
-* RHEL (6.8)
-* SLES (11 SP4, 12, 12 SP2)
-* Ubuntu (16.04)
+* RHEL (6.8, 7.1, 7.2, 7.3)
+* SLES (11 SP4, 12, 12 SP1, 12 SP2)
+* Ubuntu (16.04, 16.10)
   
 _**General Notes:**_   
 * _When following the steps below please use a standard permission user unless otherwise specified._
@@ -14,16 +14,31 @@ _**General Notes:**_
 Apache Hadoop requires Google Protobuf 2.5.0, please see [Building Google Protobuf 2.5.0](https://github.com/linux-on-ibm-z/docs/wiki/Building-Google-Protobuf-2.5.0) for more information.
 
 ##Step 1: Building and Installing Apache Hadoop  
-####1.1) Install dependencies
-  * RHEL 6.8
+####1.1) Install dependencies  
+  * RHEL 6.8  
   
     * With IBM SDK   
 
 	   Download IBM Java 8 sdk binary from [IBM Java 8](http://www.ibm.com/developerworks/java/jdk/linux/download.html) and follow the instructions as per given in the link.  
           ```
           sudo yum install -y tar wget autoconf libtool automake gcc-c++ make git bzip2 curl unzip zlib zlib-devel bison flex  binutils-devel
+          ```  
+
+  * RHEL (7.1, 7.2, 7.3) 
+  
+    * With IBM SDK   
+
+	   Download IBM Java 8 sdk binary from [IBM Java 8](http://www.ibm.com/developerworks/java/jdk/linux/download.html) and follow the instructions as per given in the link.  
           ```
-			
+          sudo yum install -y tar wget autoconf libtool automake gcc-c++ make git bzip2 curl unzip zlib zlib-devel bison flex  binutils-devel
+          ```  
+		  
+    *  With Open JDK
+		
+	   ```
+	   sudo yum install tar wget autoconf libtool automake gcc-c++ make git bzip2 curl unzip zlib-devel cmake java-1.8.0-openjdk-devel pkgconfig openssl-devel 
+	   ```  
+	   
   * SLES 11 SP4
 	
 	*  With IBM SDK   
@@ -38,19 +53,26 @@ Apache Hadoop requires Google Protobuf 2.5.0, please see [Building Google Protob
 	*  With IBM SDK   
 
 	   Download IBM Java 8 sdk binary from [IBM Java 8](http://www.ibm.com/developerworks/java/jdk/linux/download.html) and follow the instructions as per given in the link.  
-           ```
+           ```  
            sudo zypper install -y tar wget autoconf libtool automake gcc-c++ make git bzip2 curl unzip zlib zlib-devel
            ```
-		
-  * SLES 12 SP2
+	
+  * SLES (12 SP1, 12 SP2)
 	
 	*  With IBM SDK   
 	     
            ```
-           sudo zypper install -y tar wget autoconf libtool automake gcc-c++ make git bzip2 curl unzip zlib zlib-devel java-1.8.0-ibm java-1.8.0-ibm-devel
+           sudo zypper install -y tar wget autoconf libtool automake gcc-c++ make git bzip2 curl unzip zlib zlib-devel java-1_8_0-ibm java-1_8_0-ibm-devel
            ```
+	
+	*  With Open JDK  
 		
-* Ubuntu 16.04
+	   ```
+	   sudo zypper install tar wget autoconf libtool automake gcc-c++ make git bzip2 curl unzip zlib-devel cmake java-1_8_0-openjdk-devel pkgconfig libopenssl-devel pkg-config 
+	   ```  
+
+	   
+* Ubuntu (16.04, 16.10)
 	
 	*  With IBM SDK   
 
@@ -68,7 +90,8 @@ Apache Hadoop requires Google Protobuf 2.5.0, please see [Building Google Protob
 	   sudo apt-get install tar wget autoconf libtool automake g++ make git bzip2 curl unzip zlib1g-dev maven openjdk-8-jdk cmake openssl libssl-dev pkg-config 
 	   ```
 
-####1.2) Install maven ( For RHEL and SLES only)
+
+####1.2) Install Maven ( For RHEL and SLES only)
 
   ```
   cd /<source_root>/
@@ -94,7 +117,7 @@ Apache Hadoop requires Google Protobuf 2.5.0, please see [Building Google Protob
 +    System.getProperty("os.arch").contains("64") || System.getProperty("os.arch").contains("s390x");
 ``` 
 
-####1.5) Set Environment variables
+####1.5) Set environment variables
     
   ```
   export MAVEN_OPTS="-Xmx2048m -XX:MaxPermSize=1024m"
@@ -103,11 +126,10 @@ Apache Hadoop requires Google Protobuf 2.5.0, please see [Building Google Protob
   export PATH=$JAVA_HOME/bin:$PATH 
   ```
   
-####1.6) Run Maven to Create binary distribution with native code
+####1.6) Run Maven to create binary distribution with native code
     
   ```
-  mvn clean -fn
-  mvn install -DskipTests -fn
+  mvn clean install -DskipTests -fn
   ```
   _**Note:**  With IBM SDK, compilation errors might be seen for hadoop-yarn-registry project. Apply [this patch](https://issues.apache.org/jira/secure/attachment/12708708/HADOOP-11783-1.patch) to resolve the same._
     
@@ -387,7 +409,7 @@ _**Note:** Few test failure are seen as the downloaded LevelDB JNI jar is not co
    cd ${LEVELDBJNI_HOME}
    mvn clean install -P download -Plinux64-s390x –DskipTests
    mvn clean install -P download -Plinux64,all -DskipTests
-   cp ${LEVELDBJNI_HOME}/leveldbjni/leveldbjni-all/target/leveldbjni-all-1.8.jar /<source_root>/.m2/repository/org/fusesource/leveldbjni/leveldbjni-all/1.8/leveldbjni-all-1.8.jar
+   cp ${LEVELDBJNI_HOME}/leveldbjni-all/target/leveldbjni-all-1.8.jar /<source_root>/.m2/repository/org/fusesource/leveldbjni/leveldbjni-all/1.8/leveldbjni-all-1.8.jar
    ```
 
 ##Step 2: Testing (Optional)  
