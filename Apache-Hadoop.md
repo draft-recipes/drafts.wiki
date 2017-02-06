@@ -411,10 +411,3 @@ _**Note:** Few test failure are seen as the downloaded LevelDB JNI jar is not co
    mvn clean install -P download -Plinux64,all -DskipTests
    cp ${LEVELDBJNI_HOME}/leveldbjni-all/target/leveldbjni-all-1.8.jar /<source_root>/.m2/repository/org/fusesource/leveldbjni/leveldbjni-all/1.8/leveldbjni-all-1.8.jar
    ```
-
-##Step 2: Testing (Optional)  
-
-  ```
-  cd /<source_root>/hadoop-rel-release-2.7.3/
-  mvn test -fn
-  ```
